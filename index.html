@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 ¡Feliz Cumpleaños Minerva! 🎂</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0015;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            cursor: default;
+        }
+
+        canvas#fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3rem, 8vw, 7rem);
+            color: #fff;
+            text-shadow:
+                0 0 10px #ff6ec7,
+                0 0 20px #ff6ec7,
+                0 0 40px #ff6ec7,
+                0 0 80px #ff1493,
+                0 0 120px #ff1493;
+            opacity: 0;
+            letter-spacing: 4px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .sub-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.5rem, 4vw, 3.5rem);
+            color: #ffd700;
+            text-shadow:
+                0 0 10px #ffd700,
+                0 0 20px #ffa500,
+                0 0 40px #ffa500;
+            opacity: 0;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .name-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.5rem, 6vw, 5.5rem);
+            color: #ffd700;
+            text-shadow:
+                0 0 10px #ffd700,
+                0 0 20px #ffa500,
+                0 0 40px #ffa500,
+                0 0 60px #ff8c00;
+            opacity: 0;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .love-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+            color: #ff69b4;
+            text-shadow:
+                0 0 10px #ff69b4,
+                0 0 20px #ff1493,
+                0 0 40px #ff1493;
+            opacity: 0;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .emoji-row {
+            font-size: clamp(2rem, 5vw, 4rem);
+            opacity: 0;
+            margin-top: 20px;
+        }
+
+        .cake-container {
+            position: fixed;
+            bottom: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            font-size: clamp(4rem, 10vw, 8rem);
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        }
+
+        /* Hearts container */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            will-change: transform;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Stars */
+        .star {
+            position: fixed;
+            color: #ffd700;
+            font-size: 16px;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Sparkle ring around text */
+        .sparkle-ring {
+            position: fixed;
+            width: 80vw;
+            height: 50vh;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        /* Background gradient animation */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, rgba(30, 0, 50, 0.8) 0%, rgba(10, 0, 21, 1) 70%);
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            .main-text {
+                font-size: clamp(2.2rem, 10vw, 4rem);
+                text-shadow:
+                    0 0 8px #ff6ec7,
+                    0 0 16px #ff6ec7,
+                    0 0 30px #ff1493;
+                padding: 0 10px;
+            }
+
+            .name-text {
+                font-size: clamp(2rem, 9vw, 3.5rem);
+                text-shadow:
+                    0 0 8px #ffd700,
+                    0 0 16px #ffa500,
+                    0 0 30px #ff8c00;
+            }
+
+            .love-text {
+                font-size: clamp(1.4rem, 6vw, 2.5rem);
+                margin-top: 10px;
+                text-shadow:
+                    0 0 8px #ff69b4,
+                    0 0 16px #ff1493;
+            }
+
+            .sub-text {
+                font-size: clamp(1.1rem, 5vw, 2rem);
+                margin-top: 8px;
+            }
+
+            .emoji-row {
+                font-size: clamp(1.5rem, 7vw, 2.5rem);
+                margin-top: 12px;
+            }
+
+            .cake-container {
+                font-size: clamp(3rem, 12vw, 5rem);
+            }
+
+            .bg-orb {
+                filter: blur(60px);
+                opacity: 0.1;
+            }
+
+        }
+
+        @media (max-width: 380px) {
+            .main-text {
+                font-size: 2rem;
+            }
+
+            .name-text {
+                font-size: 1.8rem;
+            }
+
+            .love-text {
+                font-size: 1.3rem;
+            }
+
+            .sub-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+    <div class="bg-orb" style="width:400px;height:400px;background:#6a0dad;top:20%;left:10%;"></div>
+    <div class="bg-orb" style="width:300px;height:300px;background:#ff1493;top:60%;left:70%;"></div>
+    <div class="bg-orb" style="width:350px;height:350px;background:#00bfff;top:10%;left:60%;"></div>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <div class="overlay">
+        <div class="main-text" id="mainText">¡Feliz Cumpleaños!</div>
+        <div class="name-text" id="nameText">✨ Minerva ✨</div>
+        <div class="love-text" id="loveText">💖 Te amo Mi Pimpollo 💖</div>
+        <div class="sub-text" id="subText">🎉 Con mucho cariño para ti 🎉</div>
+        <div class="emoji-row" id="emojiRow">🎁 🎈 🎊 🥳 🎂</div>
+    </div>
+
+    <div class="cake-container" id="cake">🎂</div>
+
+    <div class="sparkle-ring" id="sparkleRing"></div>
+
+
+
+    <script>
+    // =====================
+    // FIREWORKS CANVAS
+    // =====================
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+
+    function resizeCanvas() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Color palettes for fireworks
+    const palettes = [
+        ['#ff6ec7', '#ff1493', '#ff69b4', '#ffb6c1'],
+        ['#ffd700', '#ffa500', '#ff8c00', '#ffdf00'],
+        ['#00bfff', '#1e90ff', '#4169e1', '#87ceeb'],
+        ['#ff4500', '#ff6347', '#ff7f50', '#ffa07a'],
+        ['#7b68ee', '#9370db', '#ba55d3', '#da70d6'],
+        ['#00ff7f', '#32cd32', '#7cfc00', '#adff2f'],
+        ['#ff0000', '#ff1493', '#ff69b4', '#ff6ec7'],
+    ];
+
+    class Particle {
+        constructor(x, y, color, isHeart = false) {
+            this.x = x;
+            this.y = y;
+            this.color = color;
+            this.isHeart = isHeart;
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 5 + 2;
+            this.vx = Math.cos(angle) * speed;
+            this.vy = Math.sin(angle) * speed;
+            this.gravity = 0.04;
+            this.friction = 0.98;
+            this.alpha = 1;
+            this.decay = Math.random() * 0.015 + 0.005;
+            this.size = Math.random() * 3 + 1;
+            this.trail = [];
+            this.trailLength = isHeart ? 0 : 6;
+        }
+
+        update() {
+            this.trail.push({ x: this.x, y: this.y, alpha: this.alpha });
+            if (this.trail.length > this.trailLength) this.trail.shift();
+
+            this.vx *= this.friction;
+            this.vy *= this.friction;
+            this.vy += this.gravity;
+            this.x += this.vx;
+            this.y += this.vy;
+            this.alpha -= this.decay;
+        }
+
+        draw() {
+            // Draw trail
+            for (let i = 0; i < this.trail.length; i++) {
+                const t = this.trail[i];
+                ctx.globalAlpha = t.alpha * (i / this.trail.length) * 0.5;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, this.size * 0.5, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = this.alpha;
+            if (this.isHeart) {
+                drawHeart(ctx, this.x, this.y, this.size * 3, this.color);
+            } else {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    function drawHeart(ctx, x, y, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size / 15, size / 15);
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.bezierCurveTo(-7, -15, -18, -5, 0, 10);
+        ctx.moveTo(0, -5);
+        ctx.bezierCurveTo(7, -15, 18, -5, 0, 10);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+    }
+
+    class Rocket {
+        constructor(x, targetY) {
+            this.x = x;
+            this.y = H;
+            this.targetY = targetY;
+            this.vy = -(Math.random() * 3 + 6);
+            this.alpha = 1;
+            this.trail = [];
+            this.exploded = false;
+            this.color = '#fff';
+        }
+
+        update() {
+            this.trail.push({ x: this.x, y: this.y });
+            if (this.trail.length > 12) this.trail.shift();
+            this.y += this.vy;
+            this.vy += 0.05;
+
+            if (this.vy >= 0 || this.y <= this.targetY) {
+                this.exploded = true;
+            }
+        }
+
+        draw() {
+            for (let i = 0; i < this.trail.length; i++) {
+                const t = this.trail[i];
+                ctx.globalAlpha = (i / this.trail.length) * 0.4;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffd700';
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.shadowColor = '#ffd700';
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    let particles = [];
+    let rockets = [];
+    let autoFireTimer = 0;
+
+    function createExplosion(x, y, heartChance = 0.3) {
+        const palette = palettes[Math.floor(Math.random() * palettes.length)];
+        const count = Math.floor(Math.random() * 60) + 80;
+        const isHeartExplosion = Math.random() < heartChance;
+
+        for (let i = 0; i < count; i++) {
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            const isHeart = isHeartExplosion && Math.random() < 0.4;
+            particles.push(new Particle(x, y, color, isHeart));
+        }
+
+        // Always add some heart particles
+        const heartColors = ['#ff1493', '#ff69b4', '#ff6ec7', '#ff0000', '#ff4500'];
+        for (let i = 0; i < 8; i++) {
+            const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            particles.push(new Particle(x, y, color, true));
+        }
+    }
+
+    function launchRocket(x) {
+        const targetY = Math.random() * (H * 0.4) + H * 0.1;
+        rockets.push(new Rocket(x || Math.random() * W * 0.8 + W * 0.1, targetY));
+    }
+
+    function animateFireworks() {
+        ctx.fillStyle = 'rgba(10, 0, 21, 0.15)';
+        ctx.fillRect(0, 0, W, H);
+
+        // Auto launch rockets
+        autoFireTimer++;
+        if (autoFireTimer > 45) {
+            autoFireTimer = 0;
+            if (Math.random() < 0.7) {
+                launchRocket();
+                if (Math.random() < 0.4) {
+                    setTimeout(() => launchRocket(), 200);
+                }
+            }
+        }
+
+        // Update and draw rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+            rockets[i].update();
+            rockets[i].draw();
+            if (rockets[i].exploded) {
+                createExplosion(rockets[i].x, rockets[i].y);
+                rockets.splice(i, 1);
+            }
+        }
+
+        // Update and draw particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+            particles[i].update();
+            particles[i].draw();
+            if (particles[i].alpha <= 0) {
+                particles.splice(i, 1);
+            }
+        }
+
+        requestAnimationFrame(animateFireworks);
+    }
+
+    // Click to add fireworks
+    document.addEventListener('click', (e) => {
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                createExplosion(
+                    e.clientX + (Math.random() - 0.5) * 100,
+                    e.clientY + (Math.random() - 0.5) * 100,
+                    0.6
+                );
+            }, i * 150);
+        }
+    });
+
+    // =====================
+    // FLOATING HEARTS (DOM-based with Anime.js)
+    // =====================
+    const heartsContainer = document.getElementById('heartsContainer');
+    const heartEmojis = ['❤️', '💖', '💕', '💗', '💝', '💘', '💓', '💞', '🩷', '🤍'];
+
+    function spawnHeart() {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.bottom = '-40px';
+        heart.style.fontSize = (Math.random() * 20 + 14) + 'px';
+        heartsContainer.appendChild(heart);
+
+        anime({
+            targets: heart,
+            translateY: [0, -(H + 80)],
+            translateX: () => anime.random(-120, 120),
+            rotate: () => anime.random(-45, 45),
+            opacity: [
+                { value: 1, duration: 600, easing: 'easeOutQuad' },
+                { value: 0, duration: 1500, delay: 2500, easing: 'easeInQuad' }
+            ],
+            scale: [0.3, anime.random(0.8, 1.5)],
+            duration: anime.random(4000, 7000),
+            easing: 'easeOutQuad',
+            complete: () => heart.remove()
+        });
+    }
+
+    // Continuous heart spawning
+    setInterval(spawnHeart, 400);
+
+    // =====================
+    // CONFETTI (DOM-based with Anime.js)
+    // =====================
+    const confettiColors = ['#ff6ec7', '#ffd700', '#00bfff', '#ff4500', '#7b68ee', '#00ff7f', '#ff1493', '#ff69b4'];
+
+    function spawnConfetti() {
+        for (let i = 0; i < 5; i++) {
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + '%';
+            conf.style.top = '-15px';
+            conf.style.width = (Math.random() * 8 + 5) + 'px';
+            conf.style.height = (Math.random() * 12 + 6) + 'px';
+            conf.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+            conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            document.body.appendChild(conf);
+
+            anime({
+                targets: conf,
+                translateY: [0, H + 50],
+                translateX: () => anime.random(-200, 200),
+                rotate: () => anime.random(0, 720),
+                opacity: [
+                    { value: 1, duration: 300 },
+                    { value: 0, duration: 800, delay: 3000 }
+                ],
+                duration: anime.random(3000, 5000),
+                easing: 'easeInQuad',
+                complete: () => conf.remove()
+            });
+        }
+    }
+
+    setInterval(spawnConfetti, 600);
+
+    // =====================
+    // SPARKLES around text
+    // =====================
+    const sparkleRing = document.getElementById('sparkleRing');
+    for (let i = 0; i < 30; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        sparkle.style.background = ['#fff', '#ffd700', '#ff6ec7', '#00bfff'][Math.floor(Math.random() * 4)];
+        sparkleRing.appendChild(sparkle);
+    }
+
+    anime({
+        targets: '.sparkle',
+        opacity: [0, 1, 0],
+        scale: [0, 1.5, 0],
+        duration: 2000,
+        delay: anime.stagger(100, { from: 'center' }),
+        loop: true,
+        easing: 'easeInOutSine'
+    });
+
+    // =====================
+    // MAIN TEXT ENTRANCE ANIMATION
+    // =====================
+    function startTextAnimation() {
+        // Initial firework burst
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                launchRocket(W * (0.2 + Math.random() * 0.6));
+            }, i * 300);
+        }
+
+        // Main text entrance
+        anime.timeline({ easing: 'easeOutExpo' })
+        .add({
+            targets: '#mainText',
+            opacity: [0, 1],
+            scale: [0.3, 1],
+            translateY: [60, 0],
+            duration: 2000,
+            delay: 800
+        })
+        .add({
+            targets: '#nameText',
+            opacity: [0, 1],
+            scale: [0.5, 1],
+            translateY: [40, 0],
+            duration: 1800,
+        }, '-=600')
+        .add({
+            targets: '#loveText',
+            opacity: [0, 1],
+            translateY: [30, 0],
+            scale: [0.8, 1],
+            duration: 1500,
+        }, '-=600')
+        .add({
+            targets: '#subText',
+            opacity: [0, 1],
+            translateY: [30, 0],
+            duration: 1500,
+        }, '-=600')
+        .add({
+            targets: '#emojiRow',
+            opacity: [0, 1],
+            scale: [0.5, 1],
+            duration: 1200,
+        }, '-=600')
+        .add({
+            targets: '#cake',
+            bottom: ['−200px', '40px'],
+            duration: 1500,
+            easing: 'easeOutBounce'
+        }, '-=1000');
+
+        // Pulsating glow on main text
+        anime({
+            targets: '#mainText',
+            textShadow: [
+                '0 0 10px #ff6ec7, 0 0 20px #ff6ec7, 0 0 40px #ff6ec7, 0 0 80px #ff1493, 0 0 120px #ff1493',
+                '0 0 20px #ff6ec7, 0 0 40px #ff6ec7, 0 0 60px #ff6ec7, 0 0 100px #ff1493, 0 0 160px #ff1493',
+                '0 0 10px #ff6ec7, 0 0 20px #ff6ec7, 0 0 40px #ff6ec7, 0 0 80px #ff1493, 0 0 120px #ff1493'
+            ],
+            duration: 3000,
+            loop: true,
+            easing: 'easeInOutSine',
+            delay: 3000
+        });
+
+        // Floating animation on sub text
+        anime({
+            targets: '#subText',
+            translateY: [-5, 5],
+            duration: 2500,
+            loop: true,
+            direction: 'alternate',
+            easing: 'easeInOutSine',
+            delay: 3500
+        });
+
+        // Name text glow pulse
+        anime({
+            targets: '#nameText',
+            textShadow: [
+                '0 0 10px #ffd700, 0 0 20px #ffa500, 0 0 40px #ffa500, 0 0 60px #ff8c00',
+                '0 0 20px #ffd700, 0 0 40px #ffa500, 0 0 60px #ffa500, 0 0 80px #ff8c00',
+                '0 0 10px #ffd700, 0 0 20px #ffa500, 0 0 40px #ffa500, 0 0 60px #ff8c00'
+            ],
+            duration: 2500,
+            loop: true,
+            easing: 'easeInOutSine',
+            delay: 3000
+        });
+
+        // Love text heartbeat
+        anime({
+            targets: '#loveText',
+            scale: [1, 1.08, 1, 1.08, 1],
+            duration: 1800,
+            loop: true,
+            easing: 'easeInOutSine',
+            delay: 3500
+        });
+
+        // Cake bounce
+        anime({
+            targets: '#cake',
+            scale: [1, 1.1, 1],
+            duration: 1500,
+            loop: true,
+            easing: 'easeInOutQuad',
+            delay: 4000
+        });
+
+        // Emoji row bounce
+        anime({
+            targets: '#emojiRow',
+            translateY: [-8, 8],
+            duration: 2000,
+            loop: true,
+            direction: 'alternate',
+            easing: 'easeInOutSine',
+            delay: 4000
+        });
+    }
+
+    // Background orbs animation
+    anime({
+        targets: '.bg-orb',
+        translateX: () => anime.random(-80, 80),
+        translateY: () => anime.random(-80, 80),
+        scale: [1, 1.3, 1],
+        opacity: [0.15, 0.25, 0.15],
+        duration: 8000,
+        loop: true,
+        direction: 'alternate',
+        easing: 'easeInOutSine',
+        delay: anime.stagger(500)
+    });
+
+    // =====================
+    // START EVERYTHING
+    // =====================
+    animateFireworks();
+    startTextAnimation();
+
+    // Burst of hearts on start
+    for (let i = 0; i < 15; i++) {
+        setTimeout(spawnHeart, i * 150);
+    }
+
+    // Periodic firework bursts
+    setInterval(() => {
+        const burstCount = Math.floor(Math.random() * 3) + 2;
+        for (let i = 0; i < burstCount; i++) {
+            setTimeout(() => launchRocket(), i * 250);
+        }
+    }, 4000);
+
+    </script>
+</body>
+</html>
